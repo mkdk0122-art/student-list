@@ -1,0 +1,91 @@
+###########################################
+#        .NET & Visual Studio             #
+###########################################
+
+# Visual Studio user-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio cache / temp
+.vs/
+*.dbmdl
+*.cache
+*.log
+*.pdb
+*.mdb
+*.opendb
+
+# Build outputs
+bin/
+obj/
+out/
+Debug/
+Release/
+TestResults/
+
+# NuGet
+*.nupkg
+packages/
+.nuget/
+project.lock.json
+
+# Azure settings
+PublishProfiles/
+
+# IIS / Web
+_IISExpress/
+*.vspscc
+*.vssscc
+
+# Secrets
+appsettings.Development.json
+appsettings.Local.json
+
+###########################################
+#              Angular                     #
+###########################################
+
+# Node modules
+node_modules/
+
+# Angular build outputs
+dist/
+.angular/
+
+# Logs
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+
+# Angular cache
+.angular/cache/
+
+###########################################
+#           OS / General                   #
+###########################################
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Mac
+.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+
+###########################################
+#           IDE / Editor                   #
+###########################################
+
+# VS Code
+.vscode/*
+
+# JetBrains Rider
+.idea/
+*.iml
