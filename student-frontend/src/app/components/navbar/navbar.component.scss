@@ -1,0 +1,12 @@
+/* Global styles or component styles */
+.main-content {
+  padding-top: 80px; /* Adjust this value based on your navbar height */
+  min-height: calc(100vh - 80px);
+}
+
+/* Optional: Active link styling */
+.navbar-nav .nav-link.active {
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 0.375rem;
+}

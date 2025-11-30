@@ -1,0 +1,122 @@
+<div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card">
+          <div class="card-header">
+            <h4 class="mb-0">Register</h4>
+          </div>
+          <div class="card-body">
+            <form (ngSubmit)="onSubmit()" #registerForm="ngForm">
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="email"
+                  [(ngModel)]="credentials.email"
+                  name="email"
+                  required
+                  email
+                  #email="ngModel"
+                  [class.is-invalid]="email.invalid && email.touched"
+                >
+                <div class="invalid-feedback" *ngIf="email.errors?.['required']">
+                  Email is required
+                </div>
+                <div class="invalid-feedback" *ngIf="email.errors?.['email']">
+                  Please enter a valid email
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="password"
+                  [(ngModel)]="credentials.password"
+                  name="password"
+                  required
+                  minlength="8"
+                  pattern="^(?=.*[a-zA-Z])(?=.*\d)(?=.*[&#64;$!%*?&])[A-Za-z\d&#64;$!%*?&]{8,}$"
+                  #password="ngModel"
+                  [class.is-invalid]="password.invalid && password.touched"
+                >
+                <div class="invalid-feedback" *ngIf="password.errors?.['required']">
+                  Password is required
+                </div>
+                <div class="invalid-feedback" *ngIf="password.errors?.['minlength']">
+                  Password must be at least 8 characters
+                </div>
+                <div class="invalid-feedback" *ngIf="password.errors?.['pattern']">
+                  Password must include letters, numbers, and special characters
+                </div>
+                <div class="form-text">
+                  Password must be at least 8 characters long and include:
+                  <ul class="small mb-0">
+                    <li>Uppercase or lowercase letters</li>
+                    <li>At least one number</li>
+                    <li>At least one special character (&#64;$!%*?&)</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="confirmPassword" class="form-label">Confirm Password</label>
+                <input
+                  type="password"
+                  class="form-control"
+                  id="confirmPassword"
+                  [(ngModel)]="credentials.confirmPassword"
+                  name="confirmPassword"
+                  required
+                  #confirmPassword="ngModel"
+                  [class.is-invalid]="(confirmPassword.invalid && confirmPassword.touched) || passwordMismatch"
+                >
+                <div class="invalid-feedback" *ngIf="confirmPassword.errors?.['required']">
+                  Please confirm your password
+                </div>
+                <div class="invalid-feedback" *ngIf="passwordMismatch">
+                  Passwords do not match
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="role" class="form-label">Role</label>
+                <select
+                  class="form-control"
+                  id="role"
+                  [(ngModel)]="credentials.role"
+                  name="role"
+                  #role="ngModel"
+                  [class.is-invalid]="role.invalid && role.touched"
+                >
+                  <option value="Student">Student</option>
+                  <option value="Staff">Staff</option>
+                </select>
+              </div>
+
+              <button 
+                type="submit" 
+                class="btn btn-primary w-100"
+                [disabled]="registerForm.invalid || loading || passwordMismatch"
+              >
+                <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                Register
+              </button>
+
+              <div class="text-center mt-3">
+                <a routerLink="/login">Already have an account? Login</a>
+              </div>
+
+              <div *ngIf="error" class="alert alert-danger mt-3">
+                {{ error }}
+              </div>
+
+              <div *ngIf="success" class="alert alert-success mt-3">
+                Registration successful! <a routerLink="/login">Login here</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>

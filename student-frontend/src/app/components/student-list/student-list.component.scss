@@ -1,0 +1,109 @@
+.dashboard-container {
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 20px;
+  font-family: "Segoe UI", sans-serif;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.header h2 {
+  margin: 10px 0;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+  font-size: 14px;
+}
+
+.btn.primary {
+  background: #4CAF50;
+  color: white;
+}
+
+.btn.primary:hover {
+  background: #3d9641;
+}
+
+.btn.danger {
+  background: #e74c3c;
+  color: white;
+}
+
+.btn.danger:hover {
+  background: #c0392b;
+}
+
+.btn.small {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.loading,
+.error,
+.no-data {
+  text-align: center;
+  margin-top: 20px;
+  font-weight: 500;
+}
+
+.error { color: red; }
+
+.table-wrapper {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.student-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.student-table th,
+.student-table td {
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.student-table th {
+  background: #f4f4f4;
+  font-weight: 600;
+}
+
+.student-table tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.center { text-align: center; }
+
+.photo {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.sticky-header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 999;   /* keeps it above other elements */
+  padding-top: 10px;
+}

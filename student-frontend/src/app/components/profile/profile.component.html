@@ -1,0 +1,195 @@
+<div class="container-fluid py-4">
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <p class="mt-2">Loading profile...</p>
+  </div>
+
+  <!-- Profile Content -->
+  <div *ngIf="!loading && student" class="row">
+    <!-- Left Column - Profile Info -->
+    <div class="col-lg-4 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Profile Information</h5>
+        </div>
+        <div class="card-body text-center">
+          <!-- Profile Photo -->
+          <div class="mb-3">
+            <img 
+              [src]="getImageUrl(student.photoPath)" 
+              alt="{{ student.firstName }} {{ student.lastName }}"
+              class="rounded-circle border"
+              style="width: 150px; height: 150px; object-fit: cover;"
+              (error)="handleImageError($event)"
+            >
+          </div>
+          
+          <h4>{{ student.firstName }} {{ student.lastName }}</h4>
+          <p class="text-muted">{{ student.email }}</p>
+          
+          <!-- Certificate Download -->
+          <div class="mb-3" *ngIf="student.certificatePath">
+            <button 
+              class="btn btn-success btn-sm"
+              (click)="downloadCertificate()"
+            >
+              <i class="fas fa-download me-2"></i>Download Certificate
+            </button>
+          </div>
+
+          <!-- Request Update Button -->
+          <button 
+            class="btn btn-outline-primary btn-sm"
+            (click)="requestProfileUpdate()"
+          >
+            <i class="fas fa-edit me-2"></i>Request Profile Update
+          </button>
+        </div>
+      </div>
+
+      <!-- Attendance Stats -->
+      <div class="card mt-4">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Attendance Summary</h5>
+        </div>
+        <div class="card-body">
+          <div class="text-center">
+            <div class="mb-3">
+              <h2 class="text-primary">{{ studentStats.attendancePercentage }}%</h2>
+              <p class="text-muted">Overall Attendance</p>
+            </div>
+            <div class="row">
+              <div class="col-6">
+                <div class="border-end">
+                  <h5 class="text-success">{{ studentStats.presentDays }}</h5>
+                  <small class="text-muted">Present Days</small>
+                </div>
+              </div>
+              <div class="col-6">
+                <h5 class="text-secondary">{{ studentStats.totalDays }}</h5>
+                <small class="text-muted">Total Days</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column - Details & Attendance -->
+    <div class="col-lg-8">
+      <!-- Personal Details -->
+      <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0">Personal Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Full Name</label>
+              <p class="form-control-plaintext">{{ student.firstName }} {{ student.lastName }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Email Address</label>
+              <p class="form-control-plaintext">{{ student.email }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Phone Number</label>
+              <p class="form-control-plaintext">{{ student.phoneNumber || 'Not provided' }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Date of Birth</label>
+              <p class="form-control-plaintext">{{ student.dateOfBirth ? (student.dateOfBirth | date:'longDate') : 'Not provided' }}</p>
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label fw-bold">Address</label>
+              <p class="form-control-plaintext">{{ student.address || 'Not provided' }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-bold">Student ID</label>
+              <p class="form-control-plaintext">{{ student.studentId }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-bold">Registration Date</label>
+              <p class="form-control-plaintext">{{ student.createdDate | date:'longDate' }}</p>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label fw-bold">Certificate Status</label>
+              <p class="form-control-plaintext">
+                <span 
+                  class="badge" 
+                  [class.bg-success]="student.certificatePath"
+                  [class.bg-warning]="!student.certificatePath"
+                >
+                  {{ student.certificatePath ? 'Available' : 'Not Available' }}
+                </span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Attendance -->
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Recent Attendance</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="recentAttendance.length === 0" class="text-center text-muted py-3">
+            No attendance records found
+          </div>
+          
+          <div class="table-responsive" *ngIf="recentAttendance.length > 0">
+            <table class="table table-striped table-hover">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let attendance of recentAttendance">
+                  <td>{{ attendance.attendanceDate | date:'mediumDate' }}</td>
+                  <td>
+                    <span 
+                      class="badge" 
+                      [class.bg-success]="attendance.isPresent"
+                      [class.bg-danger]="!attendance.isPresent"
+                    >
+                      {{ attendance.isPresent ? 'Present' : 'Absent' }}
+                    </span>
+                  </td>
+                  <td>{{ attendance.remarks || 'No remarks' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <!-- View All Attendance Link -->
+          <!-- <div class="text-center mt-3" *ngIf="recentAttendance.length > 0">
+            <a routerLink="/attendance" class="btn btn-outline-success btn-sm">
+              <i class="fas fa-clipboard-list me-2"></i>View All Attendance
+            </a>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Student Found -->
+  <div *ngIf="!loading && !student" class="text-center py-5">
+    <div class="card">
+      <div class="card-body">
+        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+        <h3>Profile Not Found</h3>
+        <p class="text-muted">Unable to load your profile information.</p>
+        <button class="btn btn-primary" (click)="loadStudentProfile()">
+          <i class="fas fa-redo me-2"></i>Try Again
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,191 @@
+<div class="container-fluid py-4 sticky-header" >
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Student Management</h2>
+  <button class="btn btn-primary" routerLink="/students/add">
+    <i class="fas fa-plus me-2"></i>Add Student
+  </button>
+</div>
+
+<!-- Search and Pagination Controls -->
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <div class="input-group">
+          <input 
+            type="text" 
+            class="form-control" 
+            placeholder="Search students by name, email, or phone..." 
+            [(ngModel)]="searchTerm"
+            (keyup.enter)="onSearch()"
+            (input)="onSearchChange()"> <!-- Add input event for real-time search -->
+          <button class="btn btn-outline-secondary" type="button" (click)="onSearch()">
+            <i class="fas fa-search"></i> Search
+          </button>
+          <button *ngIf="searchTerm" class="btn btn-outline-danger" type="button" (click)="clearSearch()">
+            <i class="fas fa-times"></i> Clear
+          </button>
+        </div>
+        <small class="form-text text-muted mt-1">
+          Search by first name, last name, email, or phone number
+        </small>
+      </div>
+      <div class="col-md-6 text-end">
+        <div class="btn-group">
+          <select class="form-select" [ngModel]="pageSize" (change)="onPageSizeChange($event)">
+            <option value="5">5 per page</option>
+            <option value="10">10 per page</option>
+            <option value="20">20 per page</option>
+            <option value="50">50 per page</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Students List</h5>
+    <span *ngIf="searchTerm" class="badge bg-info">
+      Searching: "{{ searchTerm }}"
+    </span>
+  </div>
+  <div class="card-body">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+      <p class="mt-2">Loading students...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="alert alert-danger text-center">
+      <i class="fas fa-exclamation-triangle me-2"></i>
+      {{ error }}
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && students.length === 0" class="text-center text-muted py-5">
+      <i class="fas fa-users fa-3x mb-3"></i>
+      <h5>No students found</h5>
+      <p *ngIf="searchTerm" class="mb-3">
+        No students match your search for "{{ searchTerm }}"
+      </p>
+      <p *ngIf="!searchTerm" class="mb-3">
+        No students have been added yet.
+      </p>
+      <a routerLink="/students/add" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Add First Student
+      </a>
+      <button *ngIf="searchTerm" class="btn btn-outline-secondary ms-2" (click)="clearSearch()">
+        <i class="fas fa-times me-2"></i>Clear Search
+      </button>
+    </div>
+
+    <!-- Students Table -->
+    <div class="table-responsive" *ngIf="!loading && students.length > 0">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Date of Birth</th>
+            <th>Age</th>
+            <th>Location</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let student of students">
+            <td>
+              <img 
+                [src]="getImageUrl(student.photoPath)" 
+                [alt]="student.firstName"
+                class="rounded-circle"
+                style="width: 50px; height: 50px; object-fit: cover;"
+                (error)="handleImageError($event)"
+              >
+            </td>
+            <td>{{ student.firstName }} {{ student.lastName }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.phoneNumber || 'N/A' }}</td>
+            <td>{{ student.dateOfBirth | date:'mediumDate' }}</td>
+            <td>{{ calculateAge(student.dateOfBirth) }}</td>
+            <td>
+              <small *ngIf="student.cityName && student.countryName">
+                {{ student.cityName }}, {{ student.countryName }}
+              </small>
+              <small *ngIf="!student.cityName && !student.countryName" class="text-muted">
+                N/A
+              </small>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <button 
+                  class="btn btn-outline-primary"
+                  [routerLink]="['/students/edit', student.studentId]"
+                  title="Edit Student"
+                >
+                  <i class="fas fa-edit"></i> Edit
+                </button>
+                <button 
+                  class="btn btn-outline-danger"
+                  (click)="deleteStudent(student)"
+                  title="Delete Student"
+                >
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+                <button 
+                  class="btn btn-outline-info"
+                  [routerLink]="['/attendance']"
+                  [queryParams]="{ studentId: student.studentId }"
+                  title="View Attendance"
+                >
+                  <i class="fas fa-clipboard-check"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Enhanced Pagination -->
+    <div *ngIf="!loading && students.length > 0" class="d-flex justify-content-between align-items-center mt-3">
+      <div class="text-muted">
+        Showing {{ students.length }} students
+        <span *ngIf="searchTerm" class="ms-2">
+          (filtered by "{{ searchTerm }}")
+        </span>
+      </div>
+      
+      <div class="btn-group">
+        <button 
+          class="btn btn-outline-secondary btn-sm"
+          (click)="onPageChange(currentPage - 1)"
+          [disabled]="currentPage === 1"
+          title="Previous Page"
+        >
+          <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        
+        <span class="btn btn-outline-secondary btn-sm disabled">
+          Page {{ currentPage }}
+        </span>
+        
+        <button 
+          class="btn btn-outline-secondary btn-sm"
+          (click)="onPageChange(currentPage + 1)"
+          [disabled]="students.length < pageSize"
+          title="Next Page"
+        >
+          Next <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

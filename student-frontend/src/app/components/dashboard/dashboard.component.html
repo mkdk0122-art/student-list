@@ -1,0 +1,271 @@
+<div class="row">
+  <div class="col-12">
+    <h2>Dashboard</h2>
+    <p class="text-muted">Welcome to Student Management System</p>
+  </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mt-4">
+  <div class="col-md-3 mb-4" *ngIf="authService.isStaff() || authService.isAdmin()">
+    <div class="card bg-primary text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.totalStudents || 0 }}</h4>
+            <p class="mb-0">Total Students</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-users fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="card bg-success text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.todayAttendance || 0 }}</h4>
+            <p class="mb-0">Today's Attendance</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-calendar-check fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4" *ngIf="authService.isStaff() || authService.isAdmin()">
+    <div class="card bg-info text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.totalAttendance || 0 }}</h4>
+            <p class="mb-0">Total Records</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-clipboard-list fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3 mb-4">
+    <div class="card bg-warning text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ userRole }}</h4>
+            <p class="mb-0">Your Role</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-user-tag fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Quick Actions</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-3 mb-3" *ngIf="authService.isStaff() || authService.isAdmin()">
+            <a routerLink="/students" class="btn btn-outline-primary w-100">
+              <i class="fas fa-users me-2"></i>
+              Manage Students
+            </a>
+          </div>
+          <div class="col-md-3 mb-3">
+            <a routerLink="/attendance" class="btn btn-outline-success w-100">
+              <i class="fas fa-clipboard-check me-2"></i>
+              View Attendance
+            </a>
+          </div>
+          <div class="col-md-3 mb-3" *ngIf="authService.isStaff() || authService.isAdmin()">
+            <a routerLink="/students/add" class="btn btn-outline-info w-100">
+              <i class="fas fa-user-plus me-2"></i>
+              Add Student
+            </a>
+          </div>
+          <div class="col-md-3 mb-3" *ngIf="authService.isStudent()">
+            <a routerLink="/profile" class="btn btn-outline-primary w-100">
+              <i class="fas fa-user me-2"></i>
+              My Profile
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Students (Only for Staff/Admin) -->
+<div class="row mt-4" *ngIf="authService.isStaff() || authService.isAdmin()">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Recent Students</h5>
+        <span class="badge bg-primary">
+          Showing {{ recentStudents.length }} of {{ stats.totalStudents }} students
+        </span>
+      </div>
+      <div class="card-body">
+        <div *ngIf="loading" class="text-center">
+          <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+          </div>
+          <p class="mt-2">Loading student data...</p>
+        </div>
+        
+        <div *ngIf="!loading && recentStudents.length === 0" class="text-center text-muted">
+          <i class="fas fa-users fa-3x mb-3"></i>
+          <p>No students found</p>
+          <a routerLink="/students/add" class="btn btn-primary">Add First Student</a>
+        </div>
+
+        <div class="table-responsive" *ngIf="!loading && recentStudents.length > 0">
+          <table class="table table-striped">
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Certificate</th>
+                <th>Registered Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let student of recentStudents; let i = index">
+                <td>
+                  <img 
+                    [src]="getImageUrl(student.photoPath)" 
+                    [alt]="student.firstName"
+                    class="rounded-circle"
+                    style="width: 50px; height: 50px; object-fit: cover;"
+                    (error)="handleImageError($event)"
+                  >
+                </td>
+                <td>
+                  {{ student.firstName }} {{ student.lastName }}
+                  <span *ngIf="i < 3" class="badge bg-success ms-1">New</span>
+                </td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.phoneNumber || 'N/A' }}</td>
+                <td>
+                  <div *ngIf="student.certificatePath">
+                    <a 
+                      [href]="getCertificateUrl(student.certificatePath)" 
+                      target="_blank"
+                      class="btn btn-sm btn-outline-info"
+                      title="View Certificate"
+                    >
+                      <i class="fas fa-file-pdf me-1"></i> View
+                    </a>
+                    <br>
+                    <small class="text-muted">
+                      {{ getFileType(student.certificatePath) }}
+                    </small>
+                  </div>
+                  <span *ngIf="!student.certificatePath" class="text-muted">No Certificate</span>
+                </td>
+                <td>
+                  {{ student.createdDate | date:'medium' }}
+                  <br>
+                  <small class="text-muted">
+                    {{ calculateDaysAgo(student.createdDate) }}
+                  </small>
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <button 
+                      class="btn btn-outline-primary"
+                      (click)="editStudent(student.studentId)"
+                      title="Edit Student"
+                    >
+                      <i class="fas fa-edit">Edit</i>
+                    </button>
+                    <button 
+                      class="btn btn-outline-danger"
+                      (click)="deleteStudent(student)"
+                      title="Delete Student"
+                    >
+                      <i class="fas fa-trash">Delete</i>
+                    </button>
+                    <button 
+                      class="btn btn-outline-success"
+                      [routerLink]="['/attendance']"
+                      [queryParams]="{ studentId: student.studentId }"
+                      title="View Attendance"
+                    >
+                      <i class="fas fa-clipboard-check">Mark</i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- View All Students Link -->
+        <div *ngIf="!loading && recentStudents.length > 0" class="text-center mt-3">
+          <a routerLink="/students" class="btn btn-outline-primary">
+            <i class="fas fa-list me-2"></i>
+            View All {{ stats.totalStudents }} Students
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Student Welcome Message -->
+<div class="row mt-4" *ngIf="authService.isStudent()">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Welcome Student!</h5>
+      </div>
+      <div class="card-body">
+        <div class="text-center">
+          <p class="lead">Welcome to your student dashboard. You can view your profile and attendance records.</p>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <i class="fas fa-user fa-3x text-primary mb-3"></i>
+                  <h5>My Profile</h5>
+                  <p>View and manage your personal information</p>
+                  <a routerLink="/profile" class="btn btn-primary">View Profile</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <div class="card bg-light">
+                <div class="card-body">
+                  <i class="fas fa-clipboard-check fa-3x text-success mb-3"></i>
+                  <h5>Attendance</h5>
+                  <p>Check your attendance records</p>
+                  <a routerLink="/attendance" class="btn btn-success">View Attendance</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

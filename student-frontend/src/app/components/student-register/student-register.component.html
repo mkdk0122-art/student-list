@@ -1,0 +1,67 @@
+<!-- <div class="student-register">
+  <h5>Student Profile Registration</h5>
+
+  <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>First Name</label>
+        <input formControlName="firstName" placeholder="Enter first name">
+      </div>
+
+      <div class="form-group">
+        <label>Last Name</label>
+        <input formControlName="lastName" placeholder="Enter last name">
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input formControlName="email" placeholder="Enter email">
+      </div>
+
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input formControlName="mobileNumber" placeholder="Enter mobile number">
+      </div>
+
+      <div class="form-group">
+        <label>Country</label>
+        <select formControlName="countryId" (change)="onCountryChange()">
+          <option value="">Select Country</option>
+          <option *ngFor="let c of countries" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>State</label>
+        <select formControlName="stateId" (change)="onStateChange()">
+          <option value="">Select State</option>
+          <option *ngFor="let s of states" [value]="s.id">{{ s.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>City</label>
+        <select formControlName="cityId">
+          <option value="">Select City</option>
+          <option *ngFor="let c of cities" [value]="c.id">{{ c.name }}</option>
+        </select>
+      </div>
+
+      <div class="form-group full-width">
+        <label>Photo</label>
+        <input type="file" (change)="onFileSelect($event, 'photo')" accept="image/*">
+      </div>
+
+      <div class="form-group full-width">
+        <label>Certificate (PDF)</label>
+        <input type="file" (change)="onFileSelect($event, 'certificate')" accept="application/pdf">
+      </div>
+
+    </div>
+
+    <button type="submit" [disabled]="studentForm.invalid">Submit</button>
+
+  </form>
+</div> -->

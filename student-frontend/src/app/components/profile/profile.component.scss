@@ -1,0 +1,36 @@
+.profile-container {
+  max-width: 450px;
+  margin: 40px auto;
+  background: #ffffff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+.profile-card {
+  margin-top: 20px;
+  text-align: left;
+}
+
+.profile-img {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 20px;
+}
+
+button {
+  margin-top: 20px;
+  background: #dc3545;
+  padding: 10px;
+  width: 100%;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+
+button:hover {
+  background: #b02a37;
+}

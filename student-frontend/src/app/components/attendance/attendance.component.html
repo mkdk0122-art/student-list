@@ -1,0 +1,223 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Attendance Management</h2>
+  <button 
+    class="btn btn-primary" 
+    (click)="showMarkAttendance = !showMarkAttendance"
+    *ngIf="canMarkAttendance()"
+  >
+    <i class="fas fa-plus me-2"></i>
+    {{ editingAttendance ? 'Edit Attendance' : 'Mark Attendance' }}
+  </button>
+</div>
+
+<!-- Mark Attendance Form -->
+<div class="card mb-4" *ngIf="showMarkAttendance && canMarkAttendance()">
+  <div class="card-header">
+    <h5 class="mb-0">{{ editingAttendance ? 'Edit Attendance' : 'Mark Attendance' }}</h5>
+  </div>
+  <div class="card-body">
+    <form (ngSubmit)="markAttendance()" #attendanceForm="ngForm">
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <label for="attendanceDate" class="form-label">Date *</label>
+          <input
+            type="date"
+            class="form-control"
+            id="attendanceDate"
+            [(ngModel)]="newAttendance.attendanceDate"
+            name="attendanceDate"
+            required
+            #attendanceDate="ngModel"
+            [class.is-invalid]="attendanceDate.invalid && attendanceDate.touched"
+          >
+          <div class="invalid-feedback" *ngIf="attendanceDate.errors?.['required']">
+            Date is required
+          </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label for="studentId" class="form-label">Student *</label>
+          <select
+            class="form-control"
+            id="studentId"
+            [(ngModel)]="newAttendance.studentId"
+            name="studentId"
+            required
+            #studentId="ngModel"
+            [class.is-invalid]="studentId.invalid && studentId.touched"
+            [disabled]="!!editingAttendance"
+          >
+            <option value="">Select Student</option>
+            <option *ngFor="let student of students" [value]="student.studentId">
+              {{ student.firstName }} {{ student.lastName }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="studentId.errors?.['required']">
+            Student is required
+          </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <label class="form-label">Status *</label>
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="isPresent"
+              id="present"
+              [(ngModel)]="newAttendance.isPresent"
+              [value]="true"
+              required
+            >
+            <label class="form-check-label" for="present">
+              Present
+            </label>
+          </div>
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="radio"
+              name="isPresent"
+              id="absent"
+              [(ngModel)]="newAttendance.isPresent"
+              [value]="false"
+              required
+            >
+            <label class="form-check-label" for="absent">
+              Absent
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="remarks" class="form-label">Remarks</label>
+        <textarea
+          class="form-control"
+          id="remarks"
+          [(ngModel)]="newAttendance.remarks"
+          name="remarks"
+          rows="2"
+        ></textarea>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button 
+          type="submit" 
+          class="btn btn-success"
+          [disabled]="attendanceForm.invalid || loading"
+        >
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          {{ editingAttendance ? 'Update Attendance' : 'Mark Attendance' }}
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-secondary"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Attendance List -->
+<div class="card">
+  <div class="card-header">
+    <h5 class="mb-0">
+      {{ authService.isStudent() ? 'My Attendance Records' : 'Attendance Records' }}
+    </h5>
+  </div>
+  <div class="card-body">
+    <div class="row mb-3" *ngIf="canViewAllAttendance()">
+      <div class="col-md-4">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by student name..."
+          [(ngModel)]="searchTerm"
+          (input)="filterAttendance()"
+        >
+      </div>
+      <div class="col-md-4">
+        <input
+          type="date"
+          class="form-control"
+          [(ngModel)]="filterDate"
+          (change)="filterAttendance()"
+        >
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && filteredAttendance.length === 0" class="text-center text-muted">
+      No attendance records found
+    </div>
+
+    <div class="table-responsive" *ngIf="!loading && filteredAttendance.length > 0">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Remarks</th>
+            <th *ngIf="canEditAttendance() || canDeleteAttendance()">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let record of filteredAttendance">
+            <td>{{ record.attendanceDate | date:'mediumDate' }}</td>
+            <td>
+              <span *ngIf="record.studentName">
+                {{ record.studentName }}
+              </span>
+              <span *ngIf="!record.studentName && record.student">
+                {{ record.student.firstName }} {{ record.student.lastName }}
+              </span>
+              <span *ngIf="!record.studentName && !record.student" class="text-muted">
+                Unknown Student
+              </span>
+            </td>
+            <td>
+              <span 
+                class="badge" 
+                [class.bg-success]="record.isPresent"
+                [class.bg-danger]="!record.isPresent"
+              >
+                {{ record.isPresent ? 'Present' : 'Absent' }}
+              </span>
+            </td>
+            <td>{{ record.remarks || 'N/A' }}</td>
+            <td *ngIf="canEditAttendance() || canDeleteAttendance()">
+              <div class="btn-group btn-group-sm">
+                <button 
+                  class="btn btn-outline-primary"
+                  (click)="editAttendance(record)"
+                  title="Edit Attendance"
+                  *ngIf="canEditAttendance()"
+                >
+                  <i class="fas fa-edit"></i> Edit
+                </button>
+                <button 
+                  class="btn btn-outline-danger"
+                  (click)="deleteAttendance(record.attendanceId)"
+                  title="Delete Attendance"
+                  *ngIf="canDeleteAttendance()"
+                >
+                  <i class="fas fa-trash"></i> Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
